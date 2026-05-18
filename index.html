@@ -1,0 +1,2817 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>English Life Sim</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6C63FF;
+            --secondary: #FF6584;
+            --bg-main: #0F0E1A;
+            --bg-surface: #1A1830;
+            --bg-surface2: #242240;
+            --text-primary: #F0EFF8;
+            --text-secondary: #9B99B5;
+            --success: #4ECDC4;
+            --warning: #FFD166;
+            --danger: #FF6B6B;
+            --font-ui: 'Poppins', sans-serif;
+            --font-mono: 'Courier New', monospace;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            font-family: var(--font-ui);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes glow {
+            0% {
+                text-shadow: 0 0 10px rgba(108, 99, 255, 0.5);
+            }
+
+            50% {
+                text-shadow: 0 0 25px rgba(108, 99, 255, 1), 0 0 35px rgba(108, 99, 255, 0.8);
+            }
+
+            100% {
+                text-shadow: 0 0 10px rgba(108, 99, 255, 0.5);
+            }
+        }
+
+        @keyframes expGain {
+            0% {
+                transform: scale(1);
+                color: var(--success);
+            }
+
+            50% {
+                transform: scale(1.3);
+                color: var(--warning);
+            }
+
+            100% {
+                transform: scale(1);
+                color: var(--text-primary);
+            }
+        }
+
+        @keyframes confetti {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        @keyframes cursorBlink {
+            50% {
+                border-color: transparent;
+            }
+        }
+
+        .screen {
+            display: none;
+            min-height: 100vh;
+            padding: 2rem 1rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .screen.active {
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Buttons */
+        .btn {
+            background: var(--bg-surface2);
+            color: var(--text-primary);
+            border: 2px solid transparent;
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            font-family: var(--font-ui);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            text-align: center;
+            width: 100%;
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(108, 99, 255, 0.3);
+            border-color: var(--primary);
+        }
+
+        .btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: #5a52d6;
+        }
+
+        .btn-accent {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .btn-accent:hover:not(:disabled) {
+            background: #e55a76;
+            box-shadow: 0 4px 15px rgba(255, 101, 132, 0.3);
+            border-color: var(--secondary);
+        }
+
+        h1,
+        h2,
+        h3 {
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        p {
+            margin-bottom: 1rem;
+            line-height: 1.6;
+            color: var(--text-secondary);
+        }
+
+        /* ── Screen: Splash ── */
+        #screen-splash {
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        #screen-splash h1 {
+            font-size: 3.5rem;
+            color: var(--primary);
+            animation: glow 2.5s infinite;
+            margin-bottom: 0.5rem;
+        }
+
+        .emoji-row {
+            font-size: 2rem;
+            margin: 2rem 0;
+            letter-spacing: 0.8rem;
+        }
+
+        .splash-btns {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            width: 100%;
+            max-width: 300px;
+        }
+
+        /* ── Screen: Setup ── */
+        #screen-setup {
+            justify-content: center;
+            align-items: center;
+        }
+
+        .setup-box {
+            background: var(--bg-surface);
+            padding: 2rem;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+            width: 100%;
+            max-width: 420px;
+        }
+
+        input[type="text"],
+        input[type="text"]:focus {
+            width: 100%;
+            padding: 0.9rem 1rem;
+            margin-bottom: 1.5rem;
+            background: var(--bg-main);
+            border: 1px solid var(--primary);
+            border-radius: 8px;
+            color: white;
+            font-family: var(--font-ui);
+            font-size: 1rem;
+            outline: none;
+        }
+
+        .avatar-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.8rem;
+            margin-bottom: 2rem;
+        }
+
+        .avatar-card {
+            font-size: 2.5rem;
+            text-align: center;
+            padding: 0.8rem;
+            background: var(--bg-main);
+            border-radius: 12px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: 0.25s;
+            user-select: none;
+        }
+
+        .avatar-card.selected {
+            border-color: var(--primary);
+            background: var(--bg-surface2);
+            transform: scale(1.08);
+        }
+
+        .avatar-card:hover:not(.selected) {
+            border-color: var(--bg-surface2);
+        }
+
+        /* ── Screen: Hub ── */
+        .hub-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            background: var(--bg-surface);
+            padding: 1.2rem 1.5rem;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .player-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .player-avatar {
+            font-size: 2.5rem;
+            background: var(--bg-surface2);
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .exp-container {
+            flex-grow: 1;
+            max-width: 300px;
+        }
+
+        .exp-bar {
+            height: 12px;
+            background: var(--bg-main);
+            border-radius: 6px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+
+        .exp-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--success));
+            width: 0%;
+            transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .level-badge {
+            background: var(--primary);
+            padding: 0.2rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .hub-nav-btns {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        /* Quiz Banner */
+        .quiz-banner {
+            background: var(--bg-surface2);
+            border: 1px solid var(--primary);
+            padding: 1.5rem;
+            border-radius: 16px;
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .quiz-banner.hidden {
+            display: none;
+        }
+
+        /* Scenario Cards */
+        .scenario-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .scenario-card {
+            background: var(--bg-surface);
+            border-radius: 16px;
+            padding: 1.5rem;
+            border-top: 5px solid transparent;
+            cursor: pointer;
+            transition: transform 0.25s, box-shadow 0.25s;
+            position: relative;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .scenario-card:hover:not(.locked) {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
+        }
+
+        .scenario-card.locked {
+            opacity: 0.55;
+            cursor: not-allowed;
+            filter: grayscale(0.7);
+        }
+
+        .scenario-emoji {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.7rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            background: var(--bg-surface2);
+            letter-spacing: 0.4px;
+        }
+
+        .badge.locked {
+            color: var(--danger);
+            background: rgba(255, 107, 107, 0.12);
+        }
+
+        .badge.available {
+            color: var(--success);
+            background: rgba(78, 205, 196, 0.12);
+            animation: pulse 2s infinite;
+        }
+
+        .badge.completed {
+            color: var(--warning);
+            background: rgba(255, 209, 102, 0.12);
+        }
+
+        .scenario-footer {
+            margin-top: auto;
+            padding-top: 0.8rem;
+            border-top: 1px solid var(--bg-surface2);
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+            min-height: 2rem;
+        }
+
+        /* ── Screen: Intro ── */
+        #screen-intro {
+            align-items: center;
+            text-align: center;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .intro-emoji {
+            font-size: 5rem;
+            margin-bottom: 1rem;
+        }
+
+        .focus-list {
+            text-align: left;
+            background: var(--bg-surface);
+            padding: 1.5rem 2rem;
+            border-radius: 16px;
+            margin-bottom: 2rem;
+            width: 100%;
+        }
+
+        .focus-list li {
+            margin-bottom: 0.7rem;
+            margin-left: 1.5rem;
+            color: var(--text-primary);
+            font-size: 1rem;
+        }
+
+        .vocab-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.8rem;
+            margin-bottom: 2rem;
+            width: 100%;
+        }
+
+        .vocab-card {
+            background: var(--bg-surface2);
+            padding: 1rem 1.2rem;
+            border-radius: 12px;
+            text-align: left;
+            border-left: 4px solid var(--primary);
+        }
+
+        .vocab-word {
+            font-weight: 700;
+            color: var(--text-primary);
+            display: block;
+            font-size: 1.05rem;
+            margin-bottom: 0.2rem;
+        }
+
+        .vocab-meaning {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        /* ── Screen: Game ── */
+        #screen-game {
+            padding: 0;
+            height: 100vh;
+            max-height: 100vh;
+            overflow: hidden;
+            position: relative;
+            max-width: 100%;
+        }
+
+        .game-header {
+            padding: 1rem 1.5rem;
+            background: var(--bg-surface);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--bg-surface2);
+            position: relative;
+            z-index: 10;
+        }
+
+        .npc-area {
+            padding: 1.5rem 1rem;
+            height: 44%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            background: radial-gradient(circle at center, var(--bg-surface) 0%, var(--bg-main) 100%);
+        }
+
+        .npc-avatar-wrap {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            margin-bottom: 0.8rem;
+            border: 4px solid var(--bg-surface2);
+        }
+
+        .npc-name {
+            font-weight: 700;
+            margin-bottom: 0.8rem;
+            font-size: 1rem;
+            letter-spacing: 0.3px;
+        }
+
+        .speech-bubble {
+            background: var(--bg-surface);
+            padding: 1.2rem 1.8rem;
+            border-radius: 20px;
+            border-top-left-radius: 0;
+            position: relative;
+            max-width: 680px;
+            width: 100%;
+            font-size: 1.1rem;
+            line-height: 1.6;
+            min-height: 72px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+            border: 1px solid var(--bg-surface2);
+        }
+
+        .speech-bubble::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -18px;
+            border: 18px solid transparent;
+            border-right-color: var(--bg-surface);
+            border-top-color: var(--bg-surface);
+        }
+
+        .typewriter-cursor {
+            display: inline-block;
+            width: 2px;
+            height: 1.1em;
+            background: var(--primary);
+            margin-left: 2px;
+            vertical-align: text-bottom;
+            animation: cursorBlink 0.8s step-end infinite;
+        }
+
+        .context-tag {
+            font-size: 0.82rem;
+            font-style: italic;
+            color: var(--text-secondary);
+            margin-top: 1rem;
+            background: rgba(0, 0, 0, 0.25);
+            padding: 0.25rem 1rem;
+            border-radius: 20px;
+        }
+
+        .choice-area {
+            height: 56%;
+            background: var(--bg-surface2);
+            padding: 1.5rem;
+            border-top-left-radius: 28px;
+            border-top-right-radius: 28px;
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+            overflow-y: auto;
+        }
+
+        .choice-label {
+            color: var(--text-secondary);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.8rem;
+            margin-bottom: 0.2rem;
+            flex-shrink: 0;
+        }
+
+        .choice-btn {
+            display: flex;
+            align-items: center;
+            text-align: left;
+            padding: 1rem 1.2rem;
+            background: var(--bg-surface);
+            border: 2px solid transparent;
+            border-radius: 14px;
+            color: var(--text-primary);
+            font-family: var(--font-ui);
+            cursor: pointer;
+            transition: 0.2s;
+            opacity: 0;
+            animation: slideUp 0.35s ease forwards;
+            font-size: 1rem;
+            line-height: 1.5;
+            flex-shrink: 0;
+        }
+
+        .choice-btn:nth-child(2) {
+            animation-delay: 0.08s;
+        }
+
+        .choice-btn:nth-child(3) {
+            animation-delay: 0.16s;
+        }
+
+        .choice-btn:nth-child(4) {
+            animation-delay: 0.24s;
+        }
+
+        .choice-btn:hover:not(:disabled) {
+            border-color: var(--primary);
+            background: #2a264a;
+            transform: translateY(-2px);
+        }
+
+        .choice-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .choice-letter {
+            font-weight: 700;
+            color: var(--primary);
+            margin-right: 1rem;
+            background: var(--bg-main);
+            width: 34px;
+            height: 34px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            flex-shrink: 0;
+            font-size: 1rem;
+        }
+
+        /* Feedback Panel */
+        .feedback-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 88%;
+            background: var(--bg-surface);
+            border-top-left-radius: 28px;
+            border-top-right-radius: 28px;
+            padding: 2rem 1.5rem;
+            box-shadow: 0 -15px 50px rgba(0, 0, 0, 0.7);
+            transform: translateY(100%);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+            overflow-y: auto;
+        }
+
+        .feedback-overlay.show {
+            transform: translateY(0);
+        }
+
+        .fb-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .fb-badge {
+            padding: 0.4rem 1rem;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            letter-spacing: 0.5px;
+        }
+
+        .fb-badge.perfect {
+            background: rgba(78, 205, 196, 0.15);
+            color: var(--success);
+            border: 1px solid rgba(78, 205, 196, 0.3);
+        }
+
+        .fb-badge.acceptable {
+            background: rgba(255, 209, 102, 0.15);
+            color: var(--warning);
+            border: 1px solid rgba(255, 209, 102, 0.3);
+        }
+
+        .fb-badge.incorrect {
+            background: rgba(255, 107, 107, 0.15);
+            color: var(--danger);
+            border: 1px solid rgba(255, 107, 107, 0.3);
+        }
+
+        .fb-exp {
+            font-weight: 700;
+            color: var(--success);
+            font-size: 1.4rem;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .fb-section {
+            margin-bottom: 1.2rem;
+            background: var(--bg-main);
+            padding: 1.2rem;
+            border-radius: 12px;
+            border-left: 4px solid var(--bg-surface2);
+        }
+
+        .fb-section.better {
+            border-left-color: var(--success);
+        }
+
+        .fb-section.grammar {
+            border-left-color: var(--primary);
+        }
+
+        .fb-section h4 {
+            color: var(--text-secondary);
+            margin-bottom: 0.6rem;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 600;
+        }
+
+        .fb-grammar {
+            font-family: var(--font-mono);
+            color: var(--text-primary);
+            font-size: 0.92rem;
+            line-height: 1.5;
+        }
+
+        /* ── Screen: Complete ── */
+        #screen-complete {
+            align-items: center;
+            text-align: center;
+            justify-content: center;
+        }
+
+        #confetti-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 999;
+        }
+
+        .confetti-piece {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            top: -20px;
+            border-radius: 2px;
+            animation: confetti 3s linear infinite;
+        }
+
+        .score-circle {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            border: 10px solid var(--primary);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 2rem auto;
+            box-shadow: 0 0 30px rgba(108, 99, 255, 0.25);
+            background: var(--bg-surface);
+        }
+
+        .score-circle span {
+            font-size: 3rem;
+            font-weight: 700;
+        }
+
+        .complete-stats {
+            display: flex;
+            gap: 2rem;
+            margin-bottom: 3rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .stat-box {
+            background: var(--bg-surface);
+            padding: 1.5rem 2.5rem;
+            border-radius: 16px;
+        }
+
+        /* ── Screen: Vocab Log ── */
+        .log-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .controls-row {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .controls-row input,
+        .controls-row select {
+            padding: 0.8rem 1rem;
+            background: var(--bg-surface);
+            border: 1px solid var(--bg-surface2);
+            color: white;
+            border-radius: 12px;
+            font-family: var(--font-ui);
+            font-size: 0.95rem;
+        }
+
+        .controls-row input {
+            flex-grow: 1;
+        }
+
+        .grid-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.2rem;
+        }
+
+        .vocab-item {
+            background: var(--bg-surface);
+            padding: 1.3rem;
+            border-radius: 14px;
+            border-left: 5px solid var(--primary);
+            transition: transform 0.2s;
+        }
+
+        .vocab-item:hover {
+            transform: translateY(-3px);
+        }
+
+        .vocab-item .word {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--success);
+            margin-bottom: 0.25rem;
+        }
+
+        .vocab-item .meaning {
+            color: var(--text-primary);
+            margin-bottom: 0.6rem;
+            font-size: 1rem;
+        }
+
+        /* ── Screen: Achievements ── */
+        .ach-card {
+            display: flex;
+            align-items: center;
+            gap: 1.2rem;
+            background: var(--bg-surface);
+            padding: 1.2rem;
+            border-radius: 14px;
+            border: 1px solid var(--bg-surface2);
+            opacity: 0.45;
+            filter: grayscale(1);
+            transition: 0.25s;
+        }
+
+        .ach-card.unlocked {
+            opacity: 1;
+            filter: none;
+            border-color: var(--warning);
+            box-shadow: 0 4px 15px rgba(255, 209, 102, 0.15);
+        }
+
+        .ach-icon {
+            font-size: 2.5rem;
+            background: var(--bg-main);
+            width: 64px;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        /* ── Screen: Quiz ── */
+        .quiz-card {
+            background: var(--bg-surface);
+            padding: 2.5rem 2rem;
+            border-radius: 22px;
+            text-align: center;
+            max-width: 580px;
+            width: 100%;
+            margin: 1.5rem auto;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .quiz-word {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 2rem;
+        }
+
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+
+        /* Toast */
+        #toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--bg-surface);
+            border-left: 5px solid var(--warning);
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            z-index: 2000;
+            transform: translateX(130%);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            max-width: 300px;
+        }
+
+        #toast.show {
+            transform: translateX(0);
+        }
+
+        /* Presentation badge */
+        #pres-badge {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            background: rgba(255, 101, 132, 0.9);
+            color: white;
+            padding: 0.4rem 0.9rem;
+            border-radius: 20px;
+            font-weight: 700;
+            z-index: 2001;
+            display: none;
+            font-size: 0.78rem;
+        }
+
+        @media (max-width: 600px) {
+            .hub-header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .exp-container {
+                max-width: 100%;
+            }
+
+            .vocab-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .complete-stats {
+                flex-direction: column;
+                gap: 1rem;
+                width: 100%;
+            }
+
+            .stat-box {
+                width: 100%;
+            }
+
+            .speech-bubble {
+                font-size: 1rem;
+                padding: 1rem 1.2rem;
+            }
+
+            .choice-btn {
+                padding: 0.9rem 1rem;
+                font-size: 0.92rem;
+            }
+
+            #screen-splash h1 {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="pres-badge">📽️ Presentation Mode ON</div>
+
+    <!-- Toast -->
+    <div id="toast">
+        <div style="font-size: 2rem;">🏆</div>
+        <div>
+            <div
+                style="font-size: 0.78rem; color: var(--warning); font-weight: 700; text-transform: uppercase; margin-bottom: 0.2rem;">
+                Achievement Unlocked!</div>
+            <div id="toast-text" style="font-weight: 600; color: var(--text-primary);">Badge Name</div>
+        </div>
+    </div>
+
+    <!-- Screen 1: Splash -->
+    <div id="screen-splash" class="screen active">
+        <h1>English Life Sim</h1>
+        <p style="font-size: 1.2rem; margin-bottom: 2rem; color: var(--text-secondary);">"Live the conversation. Learn
+            the language."</p>
+        <div class="emoji-row">💼 ☕ ✈️ 🏥 🎓</div>
+        <div class="splash-btns">
+            <button class="btn btn-primary" onclick="initGame('new')">New Game</button>
+            <button class="btn" id="btn-continue" onclick="initGame('continue')">Continue</button>
+        </div>
+    </div>
+
+    <!-- Screen 2: Setup -->
+    <div id="screen-setup" class="screen">
+        <div class="setup-box">
+            <h2>Welcome!</h2>
+            <p>Create your learning profile now.</p>
+            <input type="text" id="setup-name" placeholder="Enter your name (max. 20 characters)" maxlength="20">
+            <p style="font-weight: 600; margin-bottom: 0.8rem; color: var(--text-primary);">Choose an avatar:</p>
+            <div class="avatar-grid" id="setup-avatars">
+                <div class="avatar-card" onclick="selectAvatar(this, '🧑‍💻')">🧑‍💻</div>
+                <div class="avatar-card" onclick="selectAvatar(this, '👩‍🎓')">👩‍🎓</div>
+                <div class="avatar-card" onclick="selectAvatar(this, '🧑‍🔬')">🧑‍🔬</div>
+                <div class="avatar-card" onclick="selectAvatar(this, '👩‍💼')">👩‍💼</div>
+                <div class="avatar-card" onclick="selectAvatar(this, '🧑‍🎨')">🧑‍🎨</div>
+                <div class="avatar-card" onclick="selectAvatar(this, '👩‍🚀')">👩‍🚀</div>
+            </div>
+            <button class="btn btn-primary" onclick="completeSetup()">Start Your Journey →</button>
+        </div>
+    </div>
+
+    <!-- Screen 3: Hub -->
+    <div id="screen-hub" class="screen">
+        <div class="hub-header">
+            <div class="player-info">
+                <div class="player-avatar" id="hub-avatar">🧑‍💻</div>
+                <div>
+                    <h3 id="hub-name" style="margin-bottom: 0.3rem;">Player Name</h3>
+                    <span class="level-badge" id="hub-level">Level 1</span>
+                </div>
+            </div>
+            <div class="exp-container">
+                <div
+                    style="display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 0.3rem;">
+                    <span style="font-weight: 600;">EXP Progress</span>
+                    <span id="hub-exp-text">0 / 500</span>
+                </div>
+                <div class="exp-bar">
+                    <div class="exp-fill" id="hub-exp-fill"></div>
+                </div>
+            </div>
+            <div class="hub-nav-btns">
+                <button class="btn" style="padding: 0.7rem 1.1rem;"
+                    onclick="showScreen('screen-vocab'); renderVocabLog();">📚 Vocabulary</button>
+                <button class="btn btn-accent" style="padding: 0.7rem 1.1rem;"
+                    onclick="showScreen('screen-achievements'); renderAchievements();">🏆 Badges</button>
+            </div>
+        </div>
+
+        <div id="quiz-banner" class="quiz-banner hidden">
+            <div>
+                <h3 style="margin-bottom: 0.4rem; color: var(--text-primary);">🧠 Flash Quiz</h3>
+                <p style="margin: 0; font-size: 0.92rem;">Review the vocabulary you've learned and earn bonus EXP!</p>
+            </div>
+            <button class="btn" style="width: auto; background: var(--primary); color: white;"
+                onclick="startQuiz()">Start Quiz</button>
+        </div>
+
+        <h2 style="margin-bottom: 1.5rem;">Choose a situation</h2>
+        <div class="scenario-grid" id="hub-scenarios"></div>
+    </div>
+
+    <!-- Screen 4: Intro -->
+    <div id="screen-intro" class="screen">
+        <div class="intro-emoji" id="intro-emoji">☕</div>
+        <h1 id="intro-title" style="font-size: 2.2rem;">Scenario Name</h1>
+        <p id="intro-setting" style="font-size: 1.1rem; margin-bottom: 2rem; max-width: 600px;"></p>
+
+        <div class="focus-list">
+            <h4
+                style="color: var(--secondary); margin-bottom: 1rem; font-size: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                🎯 Learning Focus</h4>
+            <ul id="intro-focus"></ul>
+        </div>
+
+        <h4 style="align-self: flex-start; color: var(--text-secondary); margin-bottom: 1rem; font-size: 1rem;">
+            Introductory Vocabulary</h4>
+        <div class="vocab-grid" id="intro-vocab"></div>
+
+        <button class="btn btn-primary" style="font-size: 1.1rem; padding: 1.1rem;" onclick="startDialogue()">Start
+            Conversation →</button>
+        <button class="btn" style="margin-top: 1rem; background: transparent; border: 2px solid var(--bg-surface2);"
+            onclick="showScreen('screen-hub')">← Back to Map</button>
+    </div>
+
+    <!-- Screen 5: Game -->
+    <div id="screen-game" class="screen">
+        <div class="game-header">
+            <div>
+                <span id="game-scenario-name" style="font-weight: 700; font-size: 1.05rem;">Scenario</span>
+                <span id="game-progress"
+                    style="color: var(--text-secondary); margin-left: 1rem; font-size: 0.9rem; background: var(--bg-surface2); padding: 0.25rem 0.75rem; border-radius: 20px;">Step
+                    1 of 8</span>
+            </div>
+            <div
+                style="color: var(--success); font-weight: 700; font-size: 1.05rem; display: flex; align-items: center; gap: 0.4rem;">
+                ⭐ <span id="game-session-exp">0</span> EXP
+            </div>
+        </div>
+
+        <div class="npc-area">
+            <div class="npc-avatar-wrap" id="game-npc-wrap"><span id="game-npc-avatar">👩‍🍳</span></div>
+            <div class="npc-name" id="game-npc-name">NPC Name • Role</div>
+            <div class="speech-bubble">
+                <span id="game-npc-dialogue"></span><span class="typewriter-cursor" id="tw-cursor"></span>
+            </div>
+            <div class="context-tag" id="game-context-tag">📍 Context</div>
+        </div>
+
+        <div class="choice-area">
+            <p class="choice-label">How do you respond?</p>
+            <div id="game-choices-container" style="display: flex; flex-direction: column; gap: 0.8rem;"></div>
+        </div>
+
+        <!-- Feedback Panel -->
+        <div class="feedback-overlay" id="game-feedback">
+            <div class="fb-header">
+                <div class="fb-badge" id="fb-badge">✅ PERFECT</div>
+                <div class="fb-exp" id="fb-exp">+15 EXP</div>
+            </div>
+
+            <div class="fb-section">
+                <h4>Why?</h4>
+                <p id="fb-why" style="color: var(--text-primary); font-size: 1.05rem; margin: 0;"></p>
+            </div>
+
+            <div class="fb-section better" id="fb-better-section">
+                <h4>A better way to say it:</h4>
+                <p id="fb-better" style="color: var(--success); font-weight: 600; font-size: 1.1rem; margin: 0;"></p>
+            </div>
+
+            <div class="fb-section grammar">
+                <h4>Grammar Note:</h4>
+                <div class="fb-grammar" id="fb-grammar"></div>
+            </div>
+
+            <div class="fb-section" id="fb-vocab-section">
+                <h4>New Vocabulary:</h4>
+                <div id="fb-vocab"
+                    style="background: var(--bg-surface2); padding: 1rem; border-radius: 8px; font-size: 1.05rem;">
+                </div>
+            </div>
+
+            <button class="btn btn-primary" style="margin-top: auto; padding: 1.1rem; font-size: 1rem;"
+                onclick="nextStep()">Continue →</button>
+        </div>
+    </div>
+
+    <!-- Screen 6: Complete -->
+    <div id="screen-complete" class="screen">
+        <div id="confetti-container"></div>
+        <h1 style="color: var(--success); font-size: 2.8rem; margin-bottom: 0.5rem;">Scenario Complete!</h1>
+        <p style="font-size: 1.1rem;">Great job practicing real-world English.</p>
+
+        <div class="score-circle">
+            <span id="complete-score">100%</span>
+            <div style="font-size: 1rem; color: var(--text-secondary); font-weight: 600; margin-top: 0.4rem;"
+                id="complete-badge">🏆 Native Speaker</div>
+        </div>
+
+        <div class="complete-stats">
+            <div class="stat-box">
+                <div style="font-size: 2rem; font-weight: 700; color: var(--primary);" id="complete-exp">+0</div>
+                <div
+                    style="font-size: 0.9rem; color: var(--text-secondary); font-weight: 500; text-transform: uppercase; margin-top: 0.3rem;">
+                    EXP Earned</div>
+            </div>
+            <div class="stat-box">
+                <div style="font-size: 2rem; font-weight: 700; color: var(--warning);" id="complete-vocab">0</div>
+                <div
+                    style="font-size: 0.9rem; color: var(--text-secondary); font-weight: 500; text-transform: uppercase; margin-top: 0.3rem;">
+                    New Words</div>
+            </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 1rem; width: 100%; max-width: 380px;">
+            <button class="btn btn-primary" onclick="showScreen('screen-hub'); renderWorldMap();">Back to Map</button>
+            <button class="btn" onclick="showScreen('screen-vocab'); renderVocabLog();">View Vocabulary</button>
+        </div>
+    </div>
+
+    <!-- Screen 7: Vocab Log -->
+    <div id="screen-vocab" class="screen">
+        <div class="log-header">
+            <h2>📚 Personal Dictionary</h2>
+            <button class="btn" style="width: auto; padding: 0.7rem 1.3rem;" onclick="showScreen('screen-hub')">←
+                Back</button>
+        </div>
+        <p style="color: var(--success); font-weight: 600; font-size: 1.05rem;" id="vocab-count">You have learned 0
+            words!</p>
+
+        <div class="controls-row">
+            <input type="text" id="vocab-search" placeholder="Search words..." onkeyup="renderVocabLog()">
+            <select id="vocab-filter" onchange="renderVocabLog()">
+                <option value="all">All Scenarios</option>
+                <option value="cafe">Café & Shop</option>
+                <option value="interview">Job Interview</option>
+                <option value="airport">Airport</option>
+                <option value="doctor">Doctor Visit</option>
+                <option value="campus">Campus Life</option>
+            </select>
+        </div>
+
+        <div class="grid-list" id="vocab-list-container"></div>
+    </div>
+
+    <!-- Screen 8: Achievements -->
+    <div id="screen-achievements" class="screen">
+        <div class="log-header">
+            <h2>🏆 Badges & Achievements</h2>
+            <button class="btn" style="width: auto; padding: 0.7rem 1.3rem;" onclick="showScreen('screen-hub')">←
+                Back</button>
+        </div>
+        <p style="color: var(--text-secondary); margin-bottom: 2rem;">Track your progress and unlock rewards as your
+            skills grow.</p>
+        <div class="grid-list" id="ach-list-container"></div>
+    </div>
+
+    <!-- Screen 9: Quiz -->
+    <div id="screen-quiz" class="screen">
+        <div class="log-header" style="margin-bottom: 1rem;">
+            <h2>🧠 Flash Quiz</h2>
+            <button class="btn" style="width: auto; padding: 0.5rem 1rem;" onclick="endQuiz()">Exit</button>
+        </div>
+        <div style="text-align: center; margin-bottom: 1rem; color: var(--success); font-weight: 600;">
+            Score: <span id="quiz-score">0</span> / <span id="quiz-total">0</span>
+            &nbsp;(+<span id="quiz-exp">0</span> EXP)
+        </div>
+        <div class="quiz-card" id="quiz-card">
+            <div
+                style="color: var(--text-secondary); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 1rem;">
+                What does this word mean?</div>
+            <div class="quiz-word" id="quiz-word">Word</div>
+            <div class="quiz-options" id="quiz-options"></div>
+        </div>
+    </div>
+
+    <script>
+        // ─────────────────────────────────────────────
+        // SCENARIO DATA
+        // ─────────────────────────────────────────────
+        const SCENARIOS = {
+            cafe: {
+                id: "cafe",
+                name: "Café & Shop",
+                emoji: "☕",
+                difficulty: "BEGINNER",
+                color: "#FF6584",
+                npc: {
+                    name: "Sarah",
+                    role: "Barista",
+                    avatar: "👩‍🍳"
+                },
+                setting: "A cozy café near campus. You need caffeine before studying.",
+                learningFocus: [
+                    "Polite request sentences",
+                    "Size and quantity vocabulary",
+                    "Asking for alternative options"
+                ],
+                quickVocab: [{
+                        word: "medium",
+                        meaning: "middle size"
+                    },
+                    {
+                        word: "dairy-free",
+                        meaning: "without cow's milk"
+                    },
+                    {
+                        word: "to go",
+                        meaning: "takeaway / to take out"
+                    },
+                    {
+                        word: "recommend",
+                        meaning: "to suggest something"
+                    }
+                ],
+                steps: [{
+                        id: 1,
+                        npc: "Hi there! Welcome to Bean & Brew. What can I get for you today?",
+                        choices: [{
+                                text: "I want coffee.",
+                                quality: "acceptable",
+                                exp: 5,
+                                feedback: {
+                                    why: "'I want' is grammatically correct but sounds a bit blunt in a formal setting.",
+                                    better: "I'd like a coffee, please.",
+                                    grammarNote: "Use 'I'd like' (= I would like) for more polite requests.",
+                                    vocabSpotlight: [{
+                                        word: "I'd like",
+                                        meaning: "I would like (polite form)"
+                                    }]
+                                }
+                            },
+                            {
+                                text: "I'd like a medium latte, please.",
+                                quality: "perfect",
+                                exp: 15,
+                                feedback: {
+                                    why: "Perfect! You used a polite form, specified the size, and added 'please'.",
+                                    better: null,
+                                    grammarNote: "Pattern: 'I'd like + (size) + (drink name) + please.'",
+                                    vocabSpotlight: [{
+                                        word: "latte",
+                                        meaning: "espresso with steamed milk"
+                                    }]
+                                }
+                            },
+                            {
+                                text: "Give me coffee.",
+                                quality: "incorrect",
+                                exp: 0,
+                                feedback: {
+                                    why: "This sounds rude because it uses a direct imperative sentence.",
+                                    better: "Could I have a coffee, please?",
+                                    grammarNote: "Avoid imperative sentences ('Give me...') when ordering in public places.",
+                                    vocabSpotlight: [{
+                                        word: "Could I have",
+                                        meaning: "May I have..."
+                                    }]
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        id: 2,
+                        npc: "Sure thing! Do you want that hot or iced?",
+                        choices: [{
+                                text: "Make it cold.",
+                                quality: "acceptable",
+                                exp: 5,
+                                feedback: {
+                                    why: "Understandable, but 'cold' is not the usual term baristas use.",
+                                    better: "Iced, please.",
+                                    grammarNote: "When asked 'hot or iced?', use the same words offered to avoid ambiguity.",
+                                    vocabSpotlight: [{
+                                        word: "iced",
+                                        meaning: "served with ice"
+                                    }]
+                                }
+                            },
+                            {
+                                text: "Hot water.",
+                                quality: "incorrect",
+                                exp: 0,
+                                feedback: {
+                                    why: "Wrong context — you are ordering coffee, not hot water.",
+                                    better: "Hot, please.",
+                                    grammarNote: "Answer with one of the given choices: 'Hot' or 'Iced'.",
+                                    vocabSpotlight: [{
+                                        word: "hot",
+                                        meaning: "served warm"
+                                    }]
+                                }
+                            },
+                            {
+                                text: "Iced, please.",
+                                quality: "perfect",
+                                exp: 15,
+                                feedback: {
+                                    why: "Short, natural, and polite. A perfect answer.",
+                                    better: null,
+                                    grammarNote: "Adding 'please' to a short answer makes your response sound more courteous.",
+                                    vocabSpotlight: [{
+                                        word: "iced",
+                                        meaning: "served with ice"
+                                    }]
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        id: 3,
+                        npc: "What kind of milk would you like with that?",
+                        choices: [{
+                                text: "Do you have any dairy-free options?",
+                                quality: "perfect",
+                                exp: 15,
+                                feedback: {
+                                    why: "Great! You asked for alternatives in a very natural way.",
+                                    better: null,
+                                    grammarNote: "Question pattern: 'Do you have any + (type of item) + options?'",
+                                    vocabSpotlight: [{
+                                        word: "dairy-free",
+                                        meaning: "without any cow's milk products"
+                                    }]
+                                }
+                            },
+                            {
+                                text: "No milk.",
+                                quality: "acceptable",
+                                exp: 5,
+                                feedback: {
+                                    why: "Understandable, but sounds a little abrupt and impolite.",
+                                    better: "I'd prefer it without milk, please.",
+                                    grammarNote: "Use 'without' to express the absence of something.",
+                                    vocabSpotlight: [{
+                                        word: "without",
+                                        meaning: "not having something"
+                                    }]
+                                }
+                            },
+                            {
+                                text: "I am not cow.",
+                                quality: "incorrect",
+                                exp: 0,
+                                feedback: {
+                                    why: "This sentence is meaningless in this context and has incorrect grammar.",
+                                    better: "Oat milk, please.",
+                                    grammarNote: "Simply name the type of milk you want: soy, oat, or almond milk.",
+                                    vocabSpotlight: [{
+                                        word: "option",
+                                        meaning: "a choice or alternative"
+                                    }]
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        id: 4,
+                        npc: "We have oat milk and almond milk. Oat milk is really popular right now.",
+                        choices: [{
+                                text: "I follow your popular.",
+                                quality: "incorrect",
+                                exp: 0,
+                                feedback: {
+                                    why: "This is a word-for-word translation that doesn't make sense in English.",
+                                    better: "I'll go with your recommendation.",
+                                    grammarNote: "Use 'I'll have...' or 'I'll go with...' when making a selection.",
+                                    vocabSpotlight: [{
+                                        word: "recommendation",
+                                        meaning: "a suggestion for something good"
+                                    }]
+                                }
+                            },
+                            {
+                                text: "Okay, oat milk sounds good.",
+                                quality: "perfect",
+                                exp: 15,
+                                feedback: {
+                                    why: "A very natural and friendly response when accepting a suggestion.",
+                                    better: null,
+                                    grammarNote: "'Sounds good' is a common expression meaning you agree or like the idea.",
+                                    vocabSpotlight: [{
+                                        word: "sounds good",
+                                        meaning: "that sounds great / okay"
+                                    }]
+                                }
+                            },
+                            {
+                                text: "Give me oat.",
+                                quality: "acceptable",
+                                exp: 5,
+                                feedback: {
+                                    why: "Understandable, but too short and sounds a little rude.",
+                                    better: "I'll have the oat milk, thanks.",
+                                    grammarNote: "Add 'please' or 'thanks' to sound friendlier.",
+                                    vocabSpotlight: [{
+                                        word: "oat milk",
+                                        meaning: "milk made from oats"
+                                    }]
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        id: 5,
+                        npc: "Great choice! Would you like anything to eat with that? A pastry, perhaps?",
+                        choices: [{
+                                text: "Just the drink, thanks.",
+                                quality: "perfect",
+                                exp: 15,
+                                feedback: {
+                                    why: "A polite, short, and very natural decline.",
+                                    better: null,
+                                    grammarNote: "'Just + noun' means 'only this'. Example: 'Just the coffee.'",
+                                    vocabSpotlight: [{
+                                        word: "pastry",
+                                        meaning: "a sweet baked good"
+                                    }]
+                                }
+                            },
+                            {
+                                text: "No.",
+                                quality: "acceptable",
+                                exp: 5,
+                                feedback: {
+                                    why: "Too short and sounds flat.",
+                                    better: "No, thank you. Just the coffee.",
+                                    grammarNote: "Always add 'thank you' when declining an offer to sound polite.",
+                                    vocabSpotlight: [{
+                                        word: "offer",
+                                        meaning: "something presented for acceptance"
+                                    }]
+                                }
+                            },
+                            {
+                                text: "I not hungry.",
+                                quality: "incorrect",
+                                exp: 0,
+                                feedback: {
+                                    why: "Incorrect grammar — the subject 'I' needs the verb 'am'.",
+                                    better: "I'm not hungry, thanks.",
+                                    grammarNote: "Pattern: Subject + to be + not + adjective. Example: 'I am not / I'm not hungry.'",
+                                    vocabSpotlight: [{
+                                        word: "hungry",
+                                        meaning: "feeling a need to eat"
+                                    }]
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        id: 6,
+                        npc: "Alright. For here or to go?",
+                        choices: [{
+                                text: "Take away.",
+                                quality: "acceptable",
+                                exp: 5,
+                                feedback: {
+                                    why: "'Take away' is common in the UK and Australia, but in the US 'to go' is more typical.",
+                                    better: "To go, please.",
+                                    grammarNote: "Using the same words the barista offered avoids any ambiguity.",
+                                    vocabSpotlight: [{
+                                        word: "take away",
+                                        meaning: "takeaway (British/Australian term)"
+                                    }]
+                                }
+                            },
+                            {
+                                text: "I go home.",
+                                quality: "incorrect",
+                                exp: 0,
+                                feedback: {
+                                    why: "This answers a different question. The barista is asking whether you want to drink here or take it with you.",
+                                    better: "To go, please.",
+                                    grammarNote: "'To go' and 'for here' are fixed phrases used when ordering food or drinks.",
+                                    vocabSpotlight: [{
+                                        word: "to go",
+                                        meaning: "takeaway (American term)"
+                                    }]
+                                }
+                            },
+                            {
+                                text: "To go, please.",
+                                quality: "perfect",
+                                exp: 15,
+                                feedback: {
+                                    why: "The most precise and appropriate answer to the barista's question.",
+                                    better: null,
+                                    grammarNote: "Two opposite phrases: 'For here' (eat/drink on-site) vs. 'To go' (take out).",
+                                    vocabSpotlight: [{
+                                        word: "for here",
+                                        meaning: "to eat or drink on the premises"
+                                    }]
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        id: 7,
+                        npc: "That comes to $4.50. You can tap your card on the screen.",
+                        choices: [{
+                                text: "Here is my money.",
+                                quality: "acceptable",
+                                exp: 5,
+                                feedback: {
+                                    why: "Understandable, but sounds stiff and overly formal.",
+                                    better: "Here you go.",
+                                    grammarNote: "'Here you go' is the natural expression when handing something to someone.",
+                                    vocabSpotlight: [{
+                                        word: "tap",
+                                        meaning: "to touch a card to a payment terminal"
+                                    }]
+                                }
+                            },
+                            {
+                                text: "Here you go.",
+                                quality: "perfect",
+                                exp: 15,
+                                feedback: {
+                                    why: "Very natural when handing your card or money to a cashier.",
+                                    better: null,
+                                    grammarNote: "'Here you go' and 'There you go' are common idioms when giving something to someone.",
+                                    vocabSpotlight: [{
+                                        word: "here you go",
+                                        meaning: "said when handing something to someone"
+                                    }]
+                                }
+                            },
+                            {
+                                text: "I pay you.",
+                                quality: "incorrect",
+                                exp: 0,
+                                feedback: {
+                                    why: "Very unnatural — sounds like a literal translation.",
+                                    better: "Here you go.",
+                                    grammarNote: "Avoid translating expressions word-for-word from your native language.",
+                                    vocabSpotlight: [{
+                                        word: "payment",
+                                        meaning: "the act of paying"
+                                    }]
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        id: 8,
+                        npc: "Payment received. Your coffee will be ready at the counter in a moment. Have a great day!",
+                        choices: [{
+                                text: "You too, thanks!",
+                                quality: "perfect",
+                                exp: 15,
+                                feedback: {
+                                    why: "A very natural and friendly farewell response.",
+                                    better: null,
+                                    grammarNote: "'You too' is short for 'I hope you have a great day too.' Very commonly used.",
+                                    vocabSpotlight: [{
+                                        word: "counter",
+                                        meaning: "the pickup desk for orders"
+                                    }]
+                                }
+                            },
+                            {
+                                text: "Yes, goodbye.",
+                                quality: "acceptable",
+                                exp: 5,
+                                feedback: {
+                                    why: "Sounds stiff. 'Yes' is unnecessary here.",
+                                    better: "Thanks, bye!",
+                                    grammarNote: "When responding to a kind farewell, simply return the warm sentiment.",
+                                    vocabSpotlight: [{
+                                        word: "goodbye",
+                                        meaning: "a farewell expression"
+                                    }]
+                                }
+                            },
+                            {
+                                text: "I have a good day.",
+                                quality: "incorrect",
+                                exp: 0,
+                                feedback: {
+                                    why: "The meaning changes completely — this sounds like you're describing your day, not responding to the barista's farewell.",
+                                    better: "Thanks, you too!",
+                                    grammarNote: "To return good wishes, use 'You too!' or 'Same to you!'",
+                                    vocabSpotlight: [{
+                                        word: "received",
+                                        meaning: "successfully obtained or accepted"
+                                    }]
+                                }
+                            }
+                        ]
+                    }
+                ]
+            },
+
+            interview: {
+                id: "interview",
+                name: "Job Interview",
+                emoji: "💼",
+                difficulty: "INTERMEDIATE",
+                color: "#6C63FF",
+                npc: {
+                    name: "Mr. Davis",
+                    role: "Tech Lead",
+                    avatar: "👨‍💼"
+                },
+                setting: "You are applying for a Junior Frontend Developer position at a tech startup.",
+                learningFocus: [
+                    "Professional self-introduction",
+                    "Describing your skills",
+                    "Formal English in a work environment"
+                ],
+                quickVocab: [{
+                        word: "experience",
+                        meaning: "knowledge or skill gained over time"
+                    },
+                    {
+                        word: "strengths",
+                        meaning: "qualities or skills you are good at"
+                    },
+                    {
+                        word: "opportunity",
+                        meaning: "a chance to do something"
+                    },
+                    {
+                        word: "collaborate",
+                        meaning: "to work together with others"
+                    }
+                ],
+                steps: [{
+                        id: 1,
+                        npc: "Good morning. Please take a seat. Could you start by telling me a bit about yourself?",
+                        choices: [{
+                                text: "I am a student and I like coding HTML.",
+                                quality: "acceptable",
+                                exp: 5,
+                                feedback: {
+                                    why: "Grammatically correct, but too simple for a job interview context.",
+                                    better: "I'm a final-year student with a passion for web development.",
+                                    grammarNote: "In a job interview, use more professional and specific vocabulary.",
+                                    vocabSpotlight: [{
+                                        word: "passion",
+                                        meaning: "a strong enthusiasm or interest"
+                                    }]
+                                }
+                            },
+                            {
+                                text: "I'm a final-year Informatics student with a strong interest in frontend development.",
+                                quality: "perfect",
+                                exp: 15,
+                                feedback: {
+                                    why: "Professional, clear, and directly relevant to the role you're applying for.",
+                                    better: null,
+                                    grammarNote: "Combining adjective + noun like 'strong interest' makes your answer sound more formal.",
+                                    vocabSpotlight: [{
+                                        word: "strong interest",
+                                        meaning: "a deep enthusiasm for something"
+                                    }]
+                                }
+                            },
+                            {
+                                text: "My name is [Name] and I sleep late.",
+                                quality: "incorrect",
+                                exp: 0,
+                                feedback: {
+                                    why: "Not professional and completely irrelevant to the job interview.",
+                                    better: "I'm a Computer Science graduate with experience in web development.",
+                                    grammarNote: "Focus on your educational background and relevant skills.",
+                                    vocabSpotlight: [{
+                                        word: "background",
+                                        meaning: "your experience and education history"
+                                    }]
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        id: 2,
+                        npc: "What specific technologies are you most comfortable working with?",
+                        choices: [{
+                                text: "I'm proficient in HTML, CSS, JavaScript, and I'm currently learning React.",
+                                quality: "perfect",
+                                exp: 15,
+                                feedback: {
+                                    why: "Uses the right industry terms and also shows enthusiasm for learning.",
+                                    better: null,
+                                    grammarNote: "'Proficient in' means skilled in a particular area. It is followed by a noun.",
+                                    vocabSpotlight: [{
+                                        word: "proficient",
+                                        meaning: "skilled and competent in something"
+                                    }]
+                                }
+                            },
+                            {
+                                text: "I can do Javascript.",
+                                quality: "acceptable",
+                                exp: 5,
+                                feedback: {
+                                    why: "Understandable, but 'can do' sounds too casual for an interview.",
+                                    better: "I have hands-on experience with JavaScript.",
+                                    grammarNote: "Replace 'can do' with 'have experience with' or 'am proficient in'.",
+                                    vocabSpotlight: [{
+                                        word: "hands-on",
+                                        meaning: "practical, direct experience"
+                                    }]
+                                }
+                            },
+                            {
+                                text: "All of them.",
+                                quality: "incorrect",
+                                exp: 0,
+                                feedback: {
+                                    why: "Sounds arrogant and provides no useful information to the interviewer.",
+                                    better: "Name specific technologies along with your level of proficiency.",
+                                    grammarNote: "Give concrete and specific examples when describing your skills.",
+                                    vocabSpotlight: [{
+                                        word: "specific",
+                                        meaning: "clearly defined and particular"
+                                    }]
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        id: 3,
+                        npc: "Can you tell me about a time you collaborated on a team project?",
+                        choices: [{
+                                text: "I hate group work.",
+                                quality: "incorrect",
+                                exp: 0,
+                                feedback: {
+                                    why: "This is a major red flag for any company that values teamwork.",
+                                    better: "I worked on a team project where I contributed to the frontend design.",
+                                    grammarNote: "Always show a positive attitude toward teamwork during an interview.",
+                                    vocabSpotlight: [{
+                                        word: "collaborate",
+                                        meaning: "to work jointly with others"
+                                    }]
+                                }
+                            },
+                            {
+                                text: "I worked with three teammates to build a web application for a campus event.",
+                                quality: "perfect",
+                                exp: 15,
+                                feedback: {
+                                    why: "A great answer — you mention the number of teammates, the context, and a concrete result.",
+                                    better: null,
+                                    grammarNote: "Use the Simple Past Tense ('worked', 'built') to describe past experiences.",
+                                    vocabSpotlight: [{
+                                        word: "teammates",
+                                        meaning: "members of your team"
+                                    }]
+                                }
+                            },
+                            {
+                                text: "I do group project in campus.",
+                                quality: "acceptable",
+                                exp: 5,
+                                feedback: {
+                                    why: "Relevant content, but the tense and preposition are incorrect.",
+                                    better: "I did a group project at my university.",
+                                    grammarNote: "Use Simple Past ('did') for completed events. 'In campus' → 'at my university'.",
+                                    vocabSpotlight: [{
+                                        word: "team project",
+                                        meaning: "a project done as a group"
+                                    }]
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        id: 4,
+                        npc: "Why do you want to work at our company specifically?",
+                        choices: [{
+                                text: "I admire your company's recent projects and I'd love to contribute to the team.",
+                                quality: "perfect",
+                                exp: 15,
+                                feedback: {
+                                    why: "Shows that you have done research on the company and that you are motivated.",
+                                    better: null,
+                                    grammarNote: "'I'd love to' (= I would love to) is more enthusiastic and polite than 'I want to'.",
+                                    vocabSpotlight: [{
+                                        word: "contribute",
+                                        meaning: "to give or add something of value"
+                                    }]
+                                }
+                            },
+                            {
+                                text: "I need a job.",
+                                quality: "incorrect",
+                                exp: 0,
+                                feedback: {
+                                    why: "Too transactional — it shows no real interest in the company.",
+                                    better: "I'm drawn to your company's vision and innovative culture.",
+                                    grammarNote: "Focus on the company's values, not your personal needs.",
+                                    vocabSpotlight: [{
+                                        word: "vision",
+                                        meaning: "a clear idea of the future"
+                                    }]
+                                }
+                            },
+                            {
+                                text: "Because your company is big.",
+                                quality: "acceptable",
+                                exp: 5,
+                                feedback: {
+                                    why: "Relevant, but not specific enough and not very convincing.",
+                                    better: "I'm impressed by how quickly your company has grown.",
+                                    grammarNote: "'Impressed by' means you feel admiration for something.",
+                                    vocabSpotlight: [{
+                                        word: "impressed",
+                                        meaning: "feeling admiration or wonder"
+                                    }]
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        id: 5,
+                        npc: "What would you say is your greatest weakness?",
+                        choices: [{
+                                text: "I work too hard.",
+                                quality: "incorrect",
+                                exp: 0,
+                                feedback: {
+                                    why: "This cliché makes interviewers think you are avoiding the question.",
+                                    better: "I sometimes struggle with time management, but I've started using task-tracking tools to improve.",
+                                    grammarNote: "Best approach: name a real weakness, then explain the steps you are taking to improve.",
+                                    vocabSpotlight: [{
+                                        word: "weakness",
+                                        meaning: "a shortcoming or area for improvement"
+                                    }]
+                                }
+                            },
+                            {
+                                text: "I tend to spend too much time debugging, but I now use timeboxing to manage it.",
+                                quality: "perfect",
+                                exp: 15,
+                                feedback: {
+                                    why: "An honest answer about a real issue, paired with a concrete solution you already practice.",
+                                    better: null,
+                                    grammarNote: "'I tend to' means you have a habit or inclination to do something.",
+                                    vocabSpotlight: [{
+                                        word: "timeboxing",
+                                        meaning: "limiting time spent on each task"
+                                    }]
+                                }
+                            },
+                            {
+                                text: "My public speaking is not good.",
+                                quality: "acceptable",
+                                exp: 5,
+                                feedback: {
+                                    why: "Honest and relevant, but there is no explanation of how you are addressing it.",
+                                    better: "I get nervous speaking in public, but I've been joining workshops to improve.",
+                                    grammarNote: "Always add a plan or improvement step after mentioning a weakness.",
+                                    vocabSpotlight: [{
+                                        word: "public speaking",
+                                        meaning: "speaking in front of an audience"
+                                    }]
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        id: 6,
+                        npc: "How do you handle constructive criticism?",
+                        choices: [{
+                                text: "I really appreciate it because it helps me grow and improve my work.",
+                                quality: "perfect",
+                                exp: 15,
+                                feedback: {
+                                    why: "A positive and professional attitude that shows maturity.",
+                                    better: null,
+                                    grammarNote: "'Appreciate' means to value something. Pattern: 'I appreciate + noun/gerund'.",
+                                    vocabSpotlight: [{
+                                        word: "constructive criticism",
+                                        meaning: "helpful feedback meant to improve"
+                                    }]
+                                }
+                            },
+                            {
+                                text: "I accept it.",
+                                quality: "acceptable",
+                                exp: 5,
+                                feedback: {
+                                    why: "The right attitude, but the answer is too short and doesn't show deeper understanding.",
+                                    better: "I accept it and use it as a guide to improve my work.",
+                                    grammarNote: "Expand your answer by explaining what you do after receiving criticism.",
+                                    vocabSpotlight: [{
+                                        word: "accept",
+                                        meaning: "to receive or agree to something"
+                                    }]
+                                }
+                            },
+                            {
+                                text: "I get angry.",
+                                quality: "incorrect",
+                                exp: 0,
+                                feedback: {
+                                    why: "Highly unprofessional and would likely disqualify you immediately.",
+                                    better: "I take a moment to reflect on it, then use it to improve.",
+                                    grammarNote: "In interviews, always demonstrate emotional control and an open mindset.",
+                                    vocabSpotlight: [{
+                                        word: "reflect",
+                                        meaning: "to think carefully about something"
+                                    }]
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        id: 7,
+                        npc: "Where do you see yourself in five years?",
+                        choices: [{
+                                text: "I see myself as a Senior Developer, hopefully leading a small team.",
+                                quality: "perfect",
+                                exp: 15,
+                                feedback: {
+                                    why: "Shows clear ambition while remaining realistic.",
+                                    better: null,
+                                    grammarNote: "'I see myself as + role/title' is a common pattern for answering career questions.",
+                                    vocabSpotlight: [{
+                                        word: "senior",
+                                        meaning: "a higher-ranking or more experienced level"
+                                    }]
+                                }
+                            },
+                            {
+                                text: "I don't know.",
+                                quality: "incorrect",
+                                exp: 0,
+                                feedback: {
+                                    why: "This signals a lack of goals and motivation to the interviewer.",
+                                    better: "I hope to grow into a more senior role with deeper technical expertise.",
+                                    grammarNote: "Show a concrete career goal, even if it is not overly specific.",
+                                    vocabSpotlight: [{
+                                        word: "ambition",
+                                        meaning: "a strong desire to achieve something"
+                                    }]
+                                }
+                            },
+                            {
+                                text: "Still working here, hopefully.",
+                                quality: "acceptable",
+                                exp: 5,
+                                feedback: {
+                                    why: "Shows loyalty, but does not demonstrate any plan for personal growth.",
+                                    better: "I'd love to still be here, taking on greater responsibilities.",
+                                    grammarNote: "The phrase 'take on responsibilities' means to accept more duties.",
+                                    vocabSpotlight: [{
+                                        word: "responsibilities",
+                                        meaning: "duties or obligations"
+                                    }]
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        id: 8,
+                        npc: "We're almost done. Do you have any questions for me?",
+                        choices: [{
+                                text: "No, I have no questions.",
+                                quality: "acceptable",
+                                exp: 5,
+                                feedback: {
+                                    why: "You are missing a valuable opportunity to show enthusiasm and curiosity.",
+                                    better: "What does the day-to-day work look like for this role?",
+                                    grammarNote: "Asking a question at the end of an interview shows genuine interest and preparation.",
+                                    vocabSpotlight: [{
+                                        word: "opportunity",
+                                        meaning: "a favorable moment or chance"
+                                    }]
+                                }
+                            },
+                            {
+                                text: "How much is the salary?",
+                                quality: "incorrect",
+                                exp: 0,
+                                feedback: {
+                                    why: "Asking about salary in the first interview is generally considered unprofessional.",
+                                    better: "Could you tell me more about the team I'd be working with?",
+                                    grammarNote: "Ask about the role, team, and culture before discussing compensation.",
+                                    vocabSpotlight: [{
+                                        word: "compensation",
+                                        meaning: "salary and benefits"
+                                    }]
+                                }
+                            },
+                            {
+                                text: "Could you tell me about the day-to-day responsibilities for this role?",
+                                quality: "perfect",
+                                exp: 15,
+                                feedback: {
+                                    why: "A smart and professional question that shows you are genuinely interested in the role.",
+                                    better: null,
+                                    grammarNote: "'Could you tell me about...' is a polite indirect question, common in formal contexts.",
+                                    vocabSpotlight: [{
+                                        word: "day-to-day",
+                                        meaning: "everyday / routine activities"
+                                    }]
+                                }
+                            }
+                        ]
+                    }
+                ]
+            }
+        };
+
+        // Placeholder scenarios (independent clones, not references)
+        function makePlaceholder(base, overrides) {
+            const clone = JSON.parse(JSON.stringify(base));
+            return Object.assign(clone, overrides);
+        }
+
+        SCENARIOS.airport = makePlaceholder(SCENARIOS.interview, {
+            id: "airport",
+            name: "Airport",
+            emoji: "✈️",
+            difficulty: "INTERMEDIATE",
+            color: "#FFD166",
+            npc: {
+                name: "Officer Kim",
+                role: "Immigration Officer",
+                avatar: "👮"
+            },
+            setting: "You arrive at an international airport and must go through immigration.",
+        });
+        SCENARIOS.doctor = makePlaceholder(SCENARIOS.cafe, {
+            id: "doctor",
+            name: "Doctor Visit",
+            emoji: "🏥",
+            difficulty: "BEGINNER",
+            color: "#4ECDC4",
+            npc: {
+                name: "Dr. Patel",
+                role: "General Practitioner",
+                avatar: "👨‍⚕️"
+            },
+            setting: "You are feeling unwell and visit a clinic to consult with a doctor.",
+        });
+        SCENARIOS.campus = makePlaceholder(SCENARIOS.interview, {
+            id: "campus",
+            name: "Campus Life",
+            emoji: "🎓",
+            difficulty: "INTERMEDIATE",
+            color: "#FF6584",
+            npc: {
+                name: "Prof. Lee",
+                role: "Academic Advisor",
+                avatar: "👩‍🏫"
+            },
+            setting: "You meet with your academic advisor to discuss your thesis.",
+        });
+
+        // ─────────────────────────────────────────────
+        // ACHIEVEMENTS DATA
+        // ─────────────────────────────────────────────
+        const ACHIEVEMENTS_DATA = [{
+                id: "first_blood",
+                name: "First Answer",
+                desc: "Get your first Perfect answer.",
+                icon: "🎯"
+            },
+            {
+                id: "novice_learner",
+                name: "Novice Learner",
+                desc: "Learn 5 new vocabulary words.",
+                icon: "📖"
+            },
+            {
+                id: "flawless_run",
+                name: "Flawless Run",
+                desc: "Complete a scenario with 100% Perfect answers.",
+                icon: "👑"
+            },
+            {
+                id: "quiz_master",
+                name: "Quiz Master",
+                desc: "Score a perfect 5/5 in the Flash Quiz.",
+                icon: "🧠"
+            },
+            {
+                id: "globe_trotter",
+                name: "Globe Trotter",
+                desc: "Unlock 3 different scenarios.",
+                icon: "🌍"
+            }
+        ];
+
+        // ─────────────────────────────────────────────
+        // GAME STATE
+        // ─────────────────────────────────────────────
+        const GameState = {
+            player: null,
+            currentScenario: null,
+            currentStep: 0,
+            sessionEXP: 0,
+            sessionAnswers: [],
+            sessionNewWords: [],
+            presMode: false,
+            typewriterTimer: null,
+            quizState: {
+                words: [],
+                current: 0,
+                score: 0
+            }
+        };
+
+        // ─────────────────────────────────────────────
+        // UI HELPER
+        // ─────────────────────────────────────────────
+        function showScreen(id) {
+            document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+            document.getElementById(id).classList.add("active");
+            window.scrollTo(0, 0);
+        }
+
+        // ─────────────────────────────────────────────
+        // AUDIO
+        // ─────────────────────────────────────────────
+        const AudioSys = {
+            ctx: null,
+            _init() {
+                if (!this.ctx) this.ctx = new(window.AudioContext || window.webkitAudioContext)();
+            },
+            _tone(freq, type, duration, vol) {
+                if (!this.ctx) return;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+                gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start();
+                osc.stop(this.ctx.currentTime + duration);
+            },
+            success() {
+                this._init();
+                this._tone(440, "sine", 0.1, 0.1);
+                setTimeout(() => this._tone(660, "sine", 0.2, 0.1), 100);
+            },
+            error() {
+                this._init();
+                this._tone(200, "sawtooth", 0.3, 0.1);
+            },
+            neutral() {
+                this._init();
+                this._tone(330, "triangle", 0.2, 0.1);
+            }
+        };
+
+        // ─────────────────────────────────────────────
+        // INIT & SETUP
+        // ─────────────────────────────────────────────
+        function initGame(action) {
+            AudioSys._init();
+            const saved = localStorage.getItem("ELS_player_v2");
+            if (saved && action === "continue") {
+                GameState.player = JSON.parse(saved);
+                if (!GameState.player.achievements) GameState.player.achievements = [];
+                updateHubUI();
+                renderWorldMap();
+                showScreen("screen-hub");
+            } else if (action === "new") {
+                if (saved && !confirm("Your previous progress will be deleted. Continue?")) return;
+                showScreen("screen-setup");
+            }
+        }
+
+        let selectedAvatar = "🧑‍💻";
+
+        function selectAvatar(el, emoji) {
+            document.querySelectorAll(".avatar-card").forEach(c => c.classList.remove("selected"));
+            el.classList.add("selected");
+            selectedAvatar = emoji;
+        }
+
+        function completeSetup() {
+            const name = document.getElementById("setup-name").value.trim();
+            if (!name) {
+                alert("Please enter your name first!");
+                return;
+            }
+            GameState.player = {
+                name,
+                avatar: selectedAvatar,
+                totalEXP: 0,
+                level: 1,
+                completedScenarios: [],
+                scenarioScores: {},
+                vocabLog: [],
+                unlockedScenarios: ["cafe"],
+                achievements: []
+            };
+            saveProgress();
+            updateHubUI();
+            renderWorldMap();
+            showScreen("screen-hub");
+        }
+
+        function saveProgress() {
+            localStorage.setItem("ELS_player_v2", JSON.stringify(GameState.player));
+        }
+
+        function calcLevel(exp) {
+            return Math.floor(exp / 500) + 1;
+        }
+
+        // ─────────────────────────────────────────────
+        // HUB
+        // ─────────────────────────────────────────────
+        function updateHubUI() {
+            const p = GameState.player;
+            document.getElementById("hub-name").innerText = p.name;
+            document.getElementById("hub-avatar").innerText = p.avatar;
+            p.level = calcLevel(p.totalEXP);
+            document.getElementById("hub-level").innerText = `Level ${p.level}`;
+            const expInLevel = p.totalEXP % 500;
+            document.getElementById("hub-exp-text").innerText = `${expInLevel} / 500`;
+            document.getElementById("hub-exp-fill").style.width = `${(expInLevel / 500) * 100}%`;
+
+            const banner = document.getElementById("quiz-banner");
+            if (p.vocabLog.length >= 5) banner.classList.remove("hidden");
+            else banner.classList.add("hidden");
+        }
+
+        function renderWorldMap() {
+            const grid = document.getElementById("hub-scenarios");
+            grid.innerHTML = "";
+            const order = ["cafe", "interview", "airport", "doctor", "campus"];
+            const prereq = {
+                cafe: null,
+                interview: "cafe",
+                airport: "interview",
+                doctor: "airport",
+                campus: "doctor"
+            };
+
+            order.forEach(key => {
+                const sc = SCENARIOS[key];
+                if (!sc) return;
+                const p = GameState.player;
+                const isCompleted = p.completedScenarios.includes(key);
+                const isUnlocked = GameState.presMode || p.unlockedScenarios.includes(key);
+
+                const card = document.createElement("div");
+                card.className = "scenario-card" + (isUnlocked ? "" : " locked");
+                card.style.borderTopColor = sc.color;
+
+                let badgeHtml = "";
+                let footerText = "";
+
+                if (isCompleted) {
+                    badgeHtml = `<span class="badge completed">✓ COMPLETED</span>`;
+                    const sc_ = p.scenarioScores[key];
+                    footerText = sc_ ? `Best score: ${sc_.perfect}/8 Perfect` : "";
+                } else if (isUnlocked) {
+                    badgeHtml = `<span class="badge available">● AVAILABLE</span>`;
+                    footerText = "Click to start";
+                } else {
+                    badgeHtml = `<span class="badge locked">🔒 LOCKED</span>`;
+                    const pre = prereq[key];
+                    footerText = pre ? `Complete "${SCENARIOS[pre].name}" first` : "";
+                }
+
+                card.innerHTML = `
+                    <div class="scenario-emoji">${sc.emoji}</div>
+                    <h3 style="margin-bottom:0.4rem;">${sc.name}</h3>
+                    ${badgeHtml}
+                    <span class="badge" style="background:var(--bg-main);color:var(--text-secondary);margin-left:4px;">${sc.difficulty}</span>
+                    <p style="font-size:0.92rem;margin-top:0.5rem;flex-grow:1;">${sc.setting}</p>
+                    <div class="scenario-footer">${footerText}</div>
+                `;
+                if (isUnlocked) card.onclick = () => showIntro(key);
+                grid.appendChild(card);
+            });
+        }
+
+        // ─────────────────────────────────────────────
+        // INTRO & GAME
+        // ─────────────────────────────────────────────
+        function showIntro(id) {
+            const sc = SCENARIOS[id];
+            GameState.currentScenario = sc;
+            GameState.currentStep = 0;
+            GameState.sessionEXP = 0;
+            GameState.sessionAnswers = [];
+            GameState.sessionNewWords = [];
+
+            document.getElementById("intro-emoji").innerText = sc.emoji;
+            document.getElementById("intro-title").innerText = sc.name;
+            document.getElementById("intro-setting").innerText = sc.setting;
+            document.getElementById("intro-focus").innerHTML = sc.learningFocus.map(f => `<li>${f}</li>`).join("");
+            document.getElementById("intro-vocab").innerHTML = sc.quickVocab.map(v => `
+                <div class="vocab-card">
+                    <span class="vocab-word">${v.word}</span>
+                    <span class="vocab-meaning">${v.meaning}</span>
+                </div>`).join("");
+
+            showScreen("screen-intro");
+        }
+
+        function startDialogue() {
+            showScreen("screen-game");
+            const sc = GameState.currentScenario;
+            document.getElementById("game-scenario-name").innerText = sc.name;
+            document.getElementById("game-npc-avatar").innerText = sc.npc.avatar;
+            document.getElementById("game-npc-wrap").style.background = sc.color;
+            document.getElementById("game-npc-name").innerText = `${sc.npc.name} • ${sc.npc.role}`;
+            loadStep(0);
+        }
+
+        function loadStep(index) {
+            const sc = GameState.currentScenario;
+            const step = sc.steps[index];
+            const total = sc.steps.length;
+
+            document.getElementById("game-progress").innerText = `Step ${index + 1} of ${total}`;
+            document.getElementById("game-context-tag").innerText = `📍 ${sc.name}`;
+            document.getElementById("game-feedback").classList.remove("show");
+
+            const dialogueEl = document.getElementById("game-npc-dialogue");
+            const cursorEl = document.getElementById("tw-cursor");
+            dialogueEl.innerText = "";
+            cursorEl.style.display = "inline-block";
+
+            if (GameState.typewriterTimer) clearInterval(GameState.typewriterTimer);
+
+            if (GameState.presMode) {
+                dialogueEl.innerText = step.npc;
+                cursorEl.style.display = "none";
+            } else {
+                let i = 0;
+                GameState.typewriterTimer = setInterval(() => {
+                    if (i < step.npc.length) {
+                        dialogueEl.innerText += step.npc.charAt(i++);
+                    } else {
+                        clearInterval(GameState.typewriterTimer);
+                        cursorEl.style.display = "none";
+                    }
+                }, 28);
+            }
+
+            const container = document.getElementById("game-choices-container");
+            container.innerHTML = "";
+            const letters = ["A", "B", "C", "D"];
+            step.choices.forEach((choice, i) => {
+                const btn = document.createElement("button");
+                btn.className = "choice-btn";
+                btn.innerHTML = `<span class="choice-letter">${letters[i]}</span><span>${choice.text}</span>`;
+                btn.onclick = () => handleChoice(i);
+                container.appendChild(btn);
+            });
+        }
+
+        function handleChoice(idx) {
+            const step = GameState.currentScenario.steps[GameState.currentStep];
+            const choice = step.choices[idx];
+
+            document.querySelectorAll(".choice-btn").forEach(b => b.disabled = true);
+
+            if (choice.quality === "perfect") AudioSys.success();
+            else if (choice.quality === "acceptable") AudioSys.neutral();
+            else AudioSys.error();
+
+            GameState.sessionEXP += choice.exp;
+            GameState.sessionAnswers.push(choice.quality);
+
+            if (choice.quality === "perfect") unlockAchievement("first_blood");
+
+            if (choice.feedback.vocabSpotlight) {
+                choice.feedback.vocabSpotlight.forEach(v => {
+                    if (!GameState.sessionNewWords.find(w => w.word === v.word)) {
+                        GameState.sessionNewWords.push({
+                            ...v,
+                            scenario: GameState.currentScenario.id
+                        });
+                    }
+                });
+            }
+
+            const expEl = document.getElementById("game-session-exp");
+            expEl.innerText = GameState.sessionEXP;
+            expEl.style.animation = "none";
+            requestAnimationFrame(() => {
+                expEl.style.animation = "expGain 0.5s ease";
+            });
+
+            const badgeEl = document.getElementById("fb-badge");
+            badgeEl.className = "fb-badge " + choice.quality;
+            if (choice.quality === "perfect") badgeEl.innerText = "✅ PERFECT";
+            else if (choice.quality === "acceptable") badgeEl.innerText = "⚠️ ACCEPTABLE";
+            else badgeEl.innerText = "❌ INCORRECT";
+
+            document.getElementById("fb-exp").innerText = `+${choice.exp} EXP`;
+            document.getElementById("fb-why").innerText = choice.feedback.why;
+            document.getElementById("fb-grammar").innerText = choice.feedback.grammarNote;
+
+            const betterSec = document.getElementById("fb-better-section");
+            if (choice.quality !== "perfect" && choice.feedback.better) {
+                betterSec.style.display = "block";
+                document.getElementById("fb-better").innerText = choice.feedback.better;
+            } else {
+                betterSec.style.display = "none";
+            }
+
+            const vocabSec = document.getElementById("fb-vocab-section");
+            if (choice.feedback.vocabSpotlight && choice.feedback.vocabSpotlight.length > 0) {
+                const v = choice.feedback.vocabSpotlight[0];
+                vocabSec.style.display = "block";
+                document.getElementById("fb-vocab").innerHTML =
+                    `<span style="color:var(--primary);font-weight:700;font-size:1.1rem;">${v.word}</span>` +
+                    `<br><span style="color:var(--text-primary);">${v.meaning}</span>`;
+            } else {
+                vocabSec.style.display = "none";
+            }
+
+            document.getElementById("game-feedback").classList.add("show");
+        }
+
+        function nextStep() {
+            GameState.currentStep++;
+            const total = GameState.currentScenario.steps.length;
+            if (GameState.currentStep < total) {
+                loadStep(GameState.currentStep);
+            } else {
+                completeScenario();
+            }
+        }
+
+        // ─────────────────────────────────────────────
+        // COMPLETE SCENARIO
+        // ─────────────────────────────────────────────
+        function completeScenario() {
+            const p = GameState.player;
+            const sc = GameState.currentScenario;
+            const totalSteps = sc.steps.length;
+            const perfectCount = GameState.sessionAnswers.filter(a => a === "perfect").length;
+            const pct = Math.round((perfectCount / totalSteps) * 100);
+
+            if (pct === 100) unlockAchievement("flawless_run");
+
+            let badge = "💪 Keep Practicing";
+            if (pct === 100) badge = "🏆 Native Speaker Level";
+            else if (pct >= 70) badge = "⭐ Very Fluent";
+            else if (pct >= 40) badge = "📚 Keep Learning";
+
+            p.totalEXP += GameState.sessionEXP;
+
+            if (!p.completedScenarios.includes(sc.id)) p.completedScenarios.push(sc.id);
+
+            const unlockMap = {
+                cafe: "interview",
+                interview: "airport",
+                airport: "doctor",
+                doctor: "campus"
+            };
+            const nextId = unlockMap[sc.id];
+            if (nextId && !p.unlockedScenarios.includes(nextId)) p.unlockedScenarios.push(nextId);
+
+            if (p.unlockedScenarios.length >= 3) unlockAchievement("globe_trotter");
+
+            const prev = p.scenarioScores[sc.id];
+            if (!prev || perfectCount > prev.perfect) {
+                p.scenarioScores[sc.id] = {
+                    perfect: perfectCount,
+                    total: totalSteps,
+                    badge
+                };
+            }
+
+            GameState.sessionNewWords.forEach(nw => {
+                if (!p.vocabLog.find(w => w.word === nw.word)) p.vocabLog.push(nw);
+            });
+
+            if (p.vocabLog.length >= 5) unlockAchievement("novice_learner");
+
+            saveProgress();
+            updateHubUI();
+
+            document.getElementById("complete-score").innerText = `${pct}%`;
+            document.getElementById("complete-badge").innerText = badge;
+            document.getElementById("complete-exp").innerText = `+${GameState.sessionEXP}`;
+            document.getElementById("complete-vocab").innerText = GameState.sessionNewWords.length;
+
+            showScreen("screen-complete");
+            launchConfetti();
+        }
+
+        function launchConfetti() {
+            const container = document.getElementById("confetti-container");
+            container.innerHTML = "";
+            const colors = ["#6C63FF", "#FF6584", "#4ECDC4", "#FFD166", "#FF6B6B"];
+            for (let i = 0; i < 50; i++) {
+                const el = document.createElement("div");
+                el.className = "confetti-piece";
+                el.style.cssText = `
+                    left:${Math.random() * 100}vw;
+                    background:${colors[Math.floor(Math.random() * colors.length)]};
+                    width:${6 + Math.random() * 8}px;
+                    height:${6 + Math.random() * 8}px;
+                    border-radius:${Math.random() > 0.5 ? "50%" : "2px"};
+                    animation-duration:${2 + Math.random() * 2}s;
+                    animation-delay:${Math.random() * 1.5}s;
+                `;
+                container.appendChild(el);
+            }
+            setTimeout(() => {
+                container.innerHTML = "";
+            }, 6000);
+        }
+
+        // ─────────────────────────────────────────────
+        // ACHIEVEMENTS
+        // ─────────────────────────────────────────────
+        function unlockAchievement(id) {
+            const p = GameState.player;
+            if (p.achievements.includes(id)) return;
+            p.achievements.push(id);
+            const ach = ACHIEVEMENTS_DATA.find(a => a.id === id);
+            if (!ach) return;
+
+            document.getElementById("toast-text").innerText = ach.name;
+            const toast = document.getElementById("toast");
+            toast.classList.add("show");
+            AudioSys.success();
+            setTimeout(() => toast.classList.remove("show"), 4000);
+            saveProgress();
+        }
+
+        function renderAchievements() {
+            const container = document.getElementById("ach-list-container");
+            container.innerHTML = ACHIEVEMENTS_DATA.map(ach => {
+                const unlocked = GameState.player.achievements.includes(ach.id);
+                return `
+                <div class="ach-card ${unlocked ? "unlocked" : ""}">
+                    <div class="ach-icon">${ach.icon}</div>
+                    <div>
+                        <h3 style="margin-bottom:0.2rem;color:${unlocked ? "var(--warning)" : "var(--text-secondary)"};">${ach.name}</h3>
+                        <p style="margin:0;font-size:0.88rem;">${ach.desc}</p>
+                    </div>
+                </div>`;
+            }).join("");
+        }
+
+        // ─────────────────────────────────────────────
+        // VOCAB LOG
+        // ─────────────────────────────────────────────
+        function renderVocabLog() {
+            const search = document.getElementById("vocab-search").value.toLowerCase();
+            const filter = document.getElementById("vocab-filter").value;
+            const p = GameState.player;
+
+            document.getElementById("vocab-count").innerText = `You have learned ${p.vocabLog.length} words!`;
+
+            let list = [...p.vocabLog];
+            if (filter !== "all") list = list.filter(v => v.scenario === filter);
+            if (search) list = list.filter(v =>
+                v.word.toLowerCase().includes(search) ||
+                v.meaning.toLowerCase().includes(search)
+            );
+
+            const container = document.getElementById("vocab-list-container");
+            if (list.length === 0) {
+                container.innerHTML = `<p style="color:var(--text-secondary);">No words found.</p>`;
+                return;
+            }
+            container.innerHTML = list.map(v => `
+                <div class="vocab-item">
+                    <div class="word">${v.word}</div>
+                    <div class="meaning">${v.meaning}</div>
+                    <span class="badge" style="background:var(--bg-surface2);">${SCENARIOS[v.scenario]?.name || "General"}</span>
+                </div>`).join("");
+        }
+
+        // ─────────────────────────────────────────────
+        // VOCAB QUIZ
+        // ─────────────────────────────────────────────
+        function shuffle(arr) {
+            const a = [...arr];
+            for (let i = a.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [a[i], a[j]] = [a[j], a[i]];
+            }
+            return a;
+        }
+
+        function startQuiz() {
+            const words = GameState.player.vocabLog;
+            if (words.length < 4) {
+                alert("You need at least 4 words in your dictionary to start the quiz.");
+                return;
+            }
+            GameState.quizState = {
+                words: shuffle(words).slice(0, Math.min(5, words.length)),
+                current: 0,
+                score: 0
+            };
+            document.getElementById("quiz-total").innerText = GameState.quizState.words.length;
+            loadQuizQuestion();
+            showScreen("screen-quiz");
+        }
+
+        function loadQuizQuestion() {
+            const qs = GameState.quizState;
+            const current = qs.words[qs.current];
+
+            document.getElementById("quiz-score").innerText = qs.score;
+            document.getElementById("quiz-exp").innerText = qs.score * 10;
+            document.getElementById("quiz-word").innerText = current.word;
+
+            const pool = GameState.player.vocabLog.filter(w => w.word !== current.word);
+            const distractors = shuffle(pool).slice(0, Math.min(2, pool.length));
+            const options = shuffle([current, ...distractors]);
+
+            const container = document.getElementById("quiz-options");
+            container.innerHTML = "";
+            options.forEach(opt => {
+                const btn = document.createElement("button");
+                btn.className = "btn";
+                btn.style.cssText = "text-align:left;padding:1.2rem;";
+                btn.innerText = opt.meaning;
+                btn.onclick = () => answerQuiz(opt.word === current.word, btn);
+                container.appendChild(btn);
+            });
+        }
+
+        function answerQuiz(isCorrect, btnEl) {
+            document.querySelectorAll("#quiz-options .btn").forEach(b => b.disabled = true);
+            if (isCorrect) {
+                btnEl.style.background = "var(--success)";
+                btnEl.style.color = "var(--bg-main)";
+                GameState.quizState.score++;
+                AudioSys.success();
+            } else {
+                btnEl.style.background = "var(--danger)";
+                btnEl.style.color = "white";
+                AudioSys.error();
+            }
+            document.getElementById("quiz-score").innerText = GameState.quizState.score;
+            document.getElementById("quiz-exp").innerText = GameState.quizState.score * 10;
+
+            setTimeout(() => {
+                GameState.quizState.current++;
+                const qs = GameState.quizState;
+                if (qs.current < qs.words.length) {
+                    loadQuizQuestion();
+                } else {
+                    finishQuiz();
+                }
+            }, 900);
+        }
+
+        function finishQuiz() {
+            const qs = GameState.quizState;
+            const exp = qs.score * 10;
+            GameState.player.totalEXP += exp;
+            if (qs.score === qs.words.length) unlockAchievement("quiz_master");
+            saveProgress();
+            updateHubUI();
+            alert(`Quiz Complete! Score: ${qs.score}/${qs.words.length} — you earned ${exp} EXP.`);
+            showScreen("screen-hub");
+        }
+
+        function endQuiz() {
+            showScreen("screen-hub");
+        }
+
+        // ─────────────────────────────────────────────
+        // KEYBOARD SHORTCUT (Presentation Mode)
+        // ─────────────────────────────────────────────
+        document.addEventListener("keydown", e => {
+            if ((e.key === "p" || e.key === "P") && document.getElementById("screen-hub").classList.contains(
+                    "active")) {
+                GameState.presMode = !GameState.presMode;
+                document.getElementById("pres-badge").style.display = GameState.presMode ? "block" : "none";
+                renderWorldMap();
+            }
+        });
+
+        // ─────────────────────────────────────────────
+        // ON LOAD
+        // ─────────────────────────────────────────────
+        window.onload = () => {
+            const saved = localStorage.getItem("ELS_player_v2");
+            const btn = document.getElementById("btn-continue");
+            if (saved) {
+                const data = JSON.parse(saved);
+                btn.innerText = `Continue (${data.name})`;
+            } else {
+                btn.disabled = true;
+            }
+        };
+    </script>
+</body>
+
+</html>
